@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import {
   Plus, Search, CheckCircle, Clock, FileText, DollarSign,
   MoreHorizontal, Edit, Mail, Share, Download, X, ChevronLeft, ChevronRight,
-  BookOpen, FileSignature, Play, RefreshCw, Trash2, Calendar as CalendarIcon, MessageSquare, Briefcase,
+  BookOpen, Play, RefreshCw, Trash2, Calendar as CalendarIcon, MessageSquare, Briefcase,
   Zap, ThumbsDown,
 } from "lucide-react";
 import { Card, CardContent } from "@/shared/components/ui/card";
@@ -562,21 +562,9 @@ export function EstimatesPage() {
                 <Zap className="w-4 h-4 mr-1" /> Quick Quote
               </Button>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className="h-9">
-                    <Plus className="w-4 h-4 mr-1" /> New
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuItem onClick={() => openEstimateForm("Residential")}>
-                    <BookOpen className="w-4 h-4 mr-2" /> Residential
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => openEstimateForm("Commercial")}>
-                    <FileSignature className="w-4 h-4 mr-2" /> Commercial
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button className="h-9" onClick={() => openEstimateForm("Residential")}>
+                <Plus className="w-4 h-4 mr-1" /> New
+              </Button>
             </div>
           </div>
         </CardContent>
