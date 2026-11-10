@@ -14,6 +14,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Label } from "@/shared/components/ui/label";
+import { cn } from "@/shared/utils/cn";
 import { FloatingInput } from "./FloatingInput";
 
 /** Una línea, con los importes como texto porque salen de campos. */
@@ -43,6 +44,10 @@ export interface LineItemsFieldsProps {
   showLineTotal?: boolean;
   /** Marca en rojo las filas sin concepto. */
   invalid?: boolean;
+  /** Marca el botón de añadir cuando no hay ninguna fila. */
+  addInvalid?: boolean;
+  /** Permite borrar la última fila y dejar la lista vacía. */
+  allowRemoveLast?: boolean;
   disabled?: boolean;
 }
 
@@ -50,9 +55,24 @@ const lineTotal = (item: LineItemValue) =>
   (parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0);
 
 /** Botón para añadir una línea — va en el `action` del `FormSection`. */
-export function AddLineItemButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+export function AddLineItemButton({
+  onClick,
+  disabled,
+  invalid = false,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  invalid?: boolean;
+}) {
   return (
-    <Button type="button" size="sm" variant="outline" onClick={onClick} disabled={disabled}>
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(invalid && "border-destructive text-destructive hover:text-destructive")}
+    >
       <Plus className="h-3.5 w-3.5 mr-1" /> Add
     </Button>
   );
@@ -66,6 +86,8 @@ export function LineItemsFields({
   descriptionLabel = "Description",
   showLineTotal = false,
   invalid = false,
+  addInvalid = false,
+  allowRemoveLast = false,
   disabled = false,
 }: LineItemsFieldsProps) {
   // La papelera ocupa una columna fija para que todas las filas terminen
@@ -123,7 +145,7 @@ export function LineItemsFields({
             aria-label="Remove item"
             className="h-12 w-8 text-destructive hover:text-destructive"
             onClick={() => onRemove(idx)}
-            disabled={disabled || items.length === 1}
+            disabled={disabled || (!allowRemoveLast && items.length === 1)}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
@@ -131,7 +153,14 @@ export function LineItemsFields({
       ))}
 
       {items.length === 0 && (
-        <Button type="button" variant="outline" size="sm" onClick={onAdd} disabled={disabled}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onAdd}
+          disabled={disabled}
+          className={cn(addInvalid && "border-destructive text-destructive hover:text-destructive")}
+        >
           <Plus className="h-3.5 w-3.5 mr-1" /> Add item
         </Button>
       )}

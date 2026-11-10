@@ -28,7 +28,8 @@ export const FORM_CONTROL_FOCUS =
   "focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary focus:border-primary";
 
 /** Borde de error (se aplica sobre el resto). */
-export const FORM_CONTROL_ERROR = "border-destructive";
+export const FORM_CONTROL_ERROR =
+  "border-destructive focus:border-destructive focus-visible:border-destructive";
 
 /** Base completa de un control de formulario a medida (botones tipo campo). */
 export const FORM_CONTROL = [

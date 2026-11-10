@@ -166,7 +166,7 @@ export function CreateInvoicePage({ open, onClose, editId, initialClientId }: Cr
   const [showStripeModal,   setShowStripeModal]   = useState(false);
   const [errors, setErrors] = useState({
     invoiceType: false, issueDate: false, dueDate: false,
-    selectedClient: false, lineItems: false,
+    selectedClient: false, lineItems: false, descriptions: false,
   });
   const [isPrefilling, setIsPrefilling] = useState(!!isEditing);
 
@@ -304,11 +304,19 @@ export function CreateInvoicePage({ open, onClose, editId, initialClientId }: Cr
       issueDate:      !issueDate,
       dueDate:        !dueDate,
       selectedClient: !selectedClient,
-      lineItems:      lineItems.length === 0 || lineItems.some((i) => !i.description),
+      lineItems:      lineItems.length === 0,
+      descriptions:   lineItems.length > 0 && lineItems.some((i) => !i.description.trim()),
     };
     setErrors(e);
     return !Object.values(e).some(Boolean);
   }, [invoiceType, issueDate, dueDate, selectedClient, lineItems]);
+
+  useEffect(() => {
+    if (!errors.descriptions) return;
+    const item = lineItems.find((i) => !i.description.trim());
+    if (!item) return;
+    document.getElementById(`item-desc-${item._id}`)?.focus();
+  }, [errors.descriptions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Submit ─────────────────────────────────────────────────────────────────
 
@@ -530,7 +538,7 @@ export function CreateInvoicePage({ open, onClose, editId, initialClientId }: Cr
         title="Line Items"
         subtitle="What is being billed"
         invalid={errors.lineItems}
-        action={<AddLineItemButton onClick={addLineItem} />}
+        action={<AddLineItemButton onClick={() => { addLineItem(); setErrors((e) => ({ ...e, lineItems: false })); }} invalid={errors.lineItems} />}
       >
         <LineItemsFields
           items={lineItems.map((it) => ({
@@ -543,15 +551,34 @@ export function CreateInvoicePage({ open, onClose, editId, initialClientId }: Cr
             if (field === "description") updateLineItem(idx, "description", v);
             else if (field === "quantity") updateLineItem(idx, "qty", v);
             else updateLineItem(idx, "price", v);
+            if (field === "description") {
+              const next = lineItems.map((item, i) => i === idx ? { ...item, description: v } : item);
+              if (next.length > 0 && next.every((item) => item.description.trim())) {
+                setErrors((e) => ({ ...e, descriptions: false }));
+              }
+            }
           }}
-          onRemove={removeLineItem}
-          onAdd={addLineItem}
+          onRemove={(idx) => {
+            const next = lineItems.filter((_, i) => i !== idx);
+            removeLineItem(idx);
+            setErrors((e) => ({
+              ...e,
+              lineItems: false,
+              descriptions: next.length > 0 && next.some((item) => !item.description.trim()),
+            }));
+          }}
+          onAdd={() => { addLineItem(); setErrors((e) => ({ ...e, lineItems: false })); }}
           showLineTotal
-          invalid={errors.lineItems}
+          invalid={errors.descriptions}
+          addInvalid={errors.lineItems}
+          allowRemoveLast
         />
 
         {errors.lineItems && (
           <p className="text-xs text-destructive">Add at least one item with a description</p>
+        )}
+        {errors.descriptions && (
+          <p className="text-xs text-destructive">Missing description</p>
         )}
       </FormSection>
 
