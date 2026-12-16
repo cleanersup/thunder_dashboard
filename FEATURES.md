@@ -156,7 +156,7 @@ Plan tiers are Basic, Essential, and Professional. Each tier includes the previo
 1. The owner finishes the residential or commercial wizard. A draft is an estimate row with `is_draft` set.
 2. Email calls `send-estimate-email` with the estimate id. The server builds the PDF link and the Accept button.
 3. Text calls `generate_estimate_share_token`, then `buildEstimatePublicUrl`, then `send-estimate-sms` with that URL. The server pastes the URL into the message. It does not build the estimate link itself.
-4. The customer opens the link. `download-estimate-pdf` looks up the share token or the id and returns the PDF inline.
+4. The customer opens the link. `download-estimate-pdf` shows a "Preparing your PDF…" page, looks up the share token or the id, and downloads the PDF.
 5. Accept calls `accept-estimate`. It does not open the PDF.
 
 ### Send a quick quote
@@ -279,8 +279,8 @@ The invoice email has Pay (`/invoice/payment/:token`) and Download PDF (`downloa
 | Cancelled | Customer | SMS | {company}: Hi {name}, your job scheduled for {date} has been cancelled. | `send-job-status-sms` |
 | Estimate or walkthrough becomes a job | Owner | Email | Job created from {source} — {number} | `send-job-conversion-emails` |
 | That conversion | Customer | Email | Your {source} was moved to a job with {company} | `send-job-conversion-emails` |
-| Day before and day of, 9:00 UTC | Customer | Email | Recordatorio: tu trabajo es mañana/hoy — {company} | `send-job-reminders` |
-| Day before and day of, 9:00 UTC | Employee | Email | Recordatorio de trabajo — mañana/hoy — {number} | `send-job-reminders` |
+| Day before, 9:00 UTC, and about 1 hour before start | Customer | Email | Your job is scheduled for tomorrow / to start in one hour — {company} | `send-job-reminders` |
+| Those same reminders | Employee | Email | Job reminder — tomorrow/today — {number} | `send-job-reminders` |
 | Assigned, rescheduled, or cancelled | Employee | Email | Job assigned / Job rescheduled / Job cancelled — {number} | `notify-job-employees` |
 | Those events, if push is unavailable | Employee | SMS | {company}: You've been assigned {job} / rescheduled / cancelled | `notify-job-employees` |
 

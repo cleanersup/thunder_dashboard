@@ -4,6 +4,7 @@ import { DesktopSidebar } from "./DesktopSidebar";
 import { DesktopHeader } from "./DesktopHeader";
 import { TrialWelcomeModal } from "@/shared/components/common/TrialWelcomeModal";
 import { useSubscription } from "@/features/subscriptions/context/SubscriptionContext";
+import { useShrinkStoredLogo } from "@/shared/hooks/useShrinkStoredLogo";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -16,6 +17,7 @@ interface MainLayoutProps {
  */
 export function MainLayout({ children }: MainLayoutProps) {
   const { isTrial, trialDaysLeft, isLegacyUser, trialWelcomeShown, isLoading, markTrialWelcomeShown } = useSubscription();
+  useShrinkStoredLogo();
 
   const showWelcomeModal = !isLoading && isTrial && !trialWelcomeShown;
 

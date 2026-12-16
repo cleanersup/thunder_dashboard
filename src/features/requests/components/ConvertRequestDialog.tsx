@@ -121,7 +121,6 @@ export function ConvertRequestDialog({
             total:            0,
             status:           "Draft",
             client_id:        contact.id,
-            lead_id:          null,
           })
           .select("id")
           .single();

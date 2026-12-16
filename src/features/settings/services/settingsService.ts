@@ -6,6 +6,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { EditProfileFormData, EditCompanyFormData } from "../schemas/settingsSchemas";
 import { getPublicCompanyProfile } from "@/shared/services/publicAccess";
+import { shrinkLogoDataUrl } from "@/shared/utils/logoImage";
 
 // ─── Personal Info ────────────────────────────────────────────────────────────
 
@@ -129,7 +130,8 @@ export async function uploadLogo(userId: string, file: File): Promise<string> {
     throw new Error(LOGO_FILE_TOO_LARGE_MESSAGE);
   }
 
-  const logoDataUrl = await readFileAsDataURL(file);
+  const rawDataUrl = await readFileAsDataURL(file);
+  const logoDataUrl = (await shrinkLogoDataUrl(rawDataUrl).catch(() => null)) ?? rawDataUrl;
 
   if (logoDataUrl.length > MAX_LOGO_DATA_URL_LENGTH) {
     throw new Error(LOGO_PAYLOAD_TOO_LARGE_MESSAGE);

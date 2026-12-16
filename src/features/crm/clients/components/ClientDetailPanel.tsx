@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   User, Building2, Phone, Mail, MapPin, MessageSquare,
   MessageCircle, Briefcase, FileText, Edit, Trash2, UserX, UserCheck, Route, Receipt,
@@ -49,6 +50,7 @@ interface ClientDetailPanelProps {
 }
 
 export function ClientDetailPanel({ client, open, onClose }: ClientDetailPanelProps) {
+  const navigate = useNavigate();
   const { mutate: deleteClient } = useDeleteClient();
   const { mutate: updateClient } = useUpdateClient();
   const clearSavedCard = useClearClientSavedCard();
@@ -100,7 +102,10 @@ export function ClientDetailPanel({ client, open, onClose }: ClientDetailPanelPr
         <DropdownMenuContent align="end" className="w-48">
           {c.status === "active" && (
             <>
-              <DropdownMenuItem onClick={() => toast.info("Coming soon")}>
+              <DropdownMenuItem onClick={() => {
+                if (!c) return;
+                navigate("/estimates/new/residential", { state: { prefill: { client_id: c.id } } });
+              }}>
                 <FileText className="h-3.5 w-3.5 mr-2" /> Send Estimate
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => toast.info("Coming soon")}>

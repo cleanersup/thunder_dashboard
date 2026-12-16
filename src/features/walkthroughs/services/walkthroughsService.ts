@@ -230,7 +230,6 @@ export async function createEstimateDraftFromWalkthrough(
     total:          0,
     status:         "Draft",
     client_id:      contactType === "client" ? w.client_id : null,
-    lead_id:        contactType === "lead"   ? w.lead_id   : null,
   };
 
   let payload: Record<string, unknown>;

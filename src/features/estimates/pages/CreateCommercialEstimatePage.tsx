@@ -482,7 +482,6 @@ export function CreateCommercialEstimatePage({ open, onClose, initialState }: Pr
 
       const payload = {
         client_id:      estimateType === "client" ? (selectedClient?.id ?? null) : null,
-        lead_id:        estimateType === "lead"   ? (selectedLead?.id   ?? null) : null,
         client_name:    entity.full_name,
         company_name:   estimateType === "client" ? (selectedClient?.company ?? null) : (selectedLead?.company_name ?? null),
         email:          entity.email,
@@ -532,22 +531,30 @@ export function CreateCommercialEstimatePage({ open, onClose, initialState }: Pr
 
       // Send email when delivery method includes email
       if ((deliveryMethod === "email" || deliveryMethod === "both") && entity.email) {
-        await sendEstimateEmail({
+        const emailResult = await sendEstimateEmail({
           estimateData: { ...payload, id: finalId, company_logo: profile?.company_logo, company_name: profile?.company_name, company_email: profile?.company_email, company_phone: profile?.company_phone },
           recipientEmail: entity.email,
           estimateType: "commercial",
           isUpdate: !!isEditing,
         });
+        if (!emailResult?.success) {
+          await deleteDraft();
+          throw new Error(emailResult?.error || "Failed to send estimate email");
+        }
       }
       // Send SMS when delivery method includes sms
       if ((deliveryMethod === "sms" || deliveryMethod === "both") && entity.phone) {
-        await sendEstimateSMS({
+        const smsResult = await sendEstimateSMS({
           phoneNumber:   entity.phone,
           clientName:    entity.full_name,
           estimateId:    finalId,
           estimateTotal: total,
           isUpdate:      !!isEditing,
         });
+        if (!smsResult.success) {
+          await deleteDraft();
+          return;
+        }
       }
 
       await deleteDraft();

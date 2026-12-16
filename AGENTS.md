@@ -66,7 +66,7 @@ Typecheck with `npx tsc --noEmit -p tsconfig.app.json`. A bare `npx tsc --noEmit
 Estimate and quick-quote sheet, and the invoice sheet, share one layout: navy banner, company block with a pipe between street and city, customer column, number block aligned to the right edge of the table, thin table, totals, footer `Service Provide By Thunder Pro Inc` and `www.thunderpro.co`.
 
 - In-app Download uses the generators above.
-- Email and SMS open `thunder_supabase` `download-estimate-pdf` or `download-invoice-pdf` with `Content-Disposition: inline`.
+- Email and SMS open `thunder_supabase` `download-estimate-pdf` or `download-invoice-pdf`. A "Preparing your PDF…" page shows instantly and the file downloads (`Content-Disposition: attachment`).
 - A dashboard-only PDF edit does not change the file a customer opens from a link until that edge function is deployed.
 
 ## Do not

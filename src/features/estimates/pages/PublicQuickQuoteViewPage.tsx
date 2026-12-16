@@ -5,7 +5,7 @@ import { env } from "@/config/env";
 
 /**
  * Public quick quote link from SMS and email.
- * Opens the PDF immediately. The file is served inline by download-estimate-pdf.
+ * Hands off to download-estimate-pdf, which shows its own page and downloads the file.
  *
  * Route: /public/quick-quote/:token
  */

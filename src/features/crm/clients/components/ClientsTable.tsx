@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { MoreVertical, Edit, FileText, Route, Receipt, UserX, UserCheck, Trash2 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -29,6 +30,7 @@ interface ActionsCellProps {
 }
 
 function ActionsCell({ client, onOpenDetails, onEdit, onDelete }: ActionsCellProps) {
+  const navigate = useNavigate();
   const { mutate: updateClient } = useUpdateClient();
 
   const handleToggleStatus = (e: React.MouseEvent) => {
@@ -62,7 +64,10 @@ function ActionsCell({ client, onOpenDetails, onEdit, onDelete }: ActionsCellPro
         {client.status === "active" && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); toast.info("Coming soon"); }}>
+            <DropdownMenuItem onClick={(e) => {
+              e.stopPropagation();
+              navigate("/estimates/new/residential", { state: { prefill: { client_id: client.id } } });
+            }}>
               <FileText className="h-3.5 w-3.5 mr-2" /> Send Estimate
             </DropdownMenuItem>
             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); toast.info("Coming soon"); }}>

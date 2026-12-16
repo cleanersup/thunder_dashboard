@@ -156,7 +156,7 @@ export async function loadDraftEstimate(serviceType: "Residential" | "Commercial
   if (!user) return null;
   const { data, error } = await supabase
     .from("estimates")
-    .select("id, draft_data, current_step, client_id, lead_id")
+    .select("id, draft_data, current_step, client_id")
     .eq("user_id", user.id)
     .eq("service_type", serviceType)
     .eq("is_draft", true)
@@ -193,7 +193,6 @@ export async function saveDraftEstimate(
     current_step:  draftData.currentStep,
     draft_data:    draftData as unknown as Json,
     client_id:     draftData.clientId ?? null,
-    lead_id:       draftData.leadId  ?? null,
     // Required fields filled with placeholder values during draft
     client_name:   "Draft",
     email:         "draft@placeholder.com",

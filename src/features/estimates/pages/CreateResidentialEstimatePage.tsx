@@ -640,7 +640,6 @@ export function CreateResidentialEstimatePage({ open, onClose, initialState }: P
 
     const payload = {
       client_id: estimateType === "client" ? (selectedClient?.id ?? null) : null,
-      lead_id:   estimateType === "lead"   ? (selectedLead?.id   ?? null) : null,
       client_name: client.name, company_name: client.company,
       email: client.email, phone: client.phone.replace(/\D/g, ""),
       address: client.address, apt: client.apt || null,
@@ -679,20 +678,28 @@ export function CreateResidentialEstimatePage({ open, onClose, initialState }: P
         }
       }
       if (deliveryMethod === "email" || deliveryMethod === "both") {
-        await sendEstimateEmail({
+        const emailResult = await sendEstimateEmail({
           estimateData: { ...payload, id: savedId, company_logo: profile?.company_logo, company_name: profile?.company_name, company_email: profile?.company_email, company_phone: profile?.company_phone },
           recipientEmail: client.email, estimateType: "residential", isUpdate: !!isEditing,
         });
+        if (!emailResult?.success) {
+          await deleteDraft();
+          throw new Error(emailResult?.error || "Failed to send estimate email");
+        }
       }
       // Send SMS when delivery method includes sms
       if ((deliveryMethod === "sms" || deliveryMethod === "both") && client.phone) {
-        await sendEstimateSMS({
+        const smsResult = await sendEstimateSMS({
           phoneNumber:   client.phone,
           clientName:    client.name,
           estimateId:    savedId,
           estimateTotal: payload.total ?? 0,
           isUpdate:      !!isEditing,
         });
+        if (!smsResult.success) {
+          await deleteDraft();
+          return;
+        }
       }
       await deleteDraft();
       setShowSuccess(true);
