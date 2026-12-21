@@ -9,6 +9,7 @@ import {
   createRoute,
   updateRoute,
   deleteRoute,
+  ownerHasLegacyRouteAppointments,
 } from "../services/routesService";
 import { QK } from "@/shared/config/queryKeys";
 
@@ -19,6 +20,14 @@ export function useRoutes() {
     queryKey: QK.routes,
     queryFn: fetchRoutes,
     staleTime: 30_000,
+  });
+}
+
+export function useHasLegacyRoutes() {
+  return useQuery({
+    queryKey: QK.legacyRoutes2027,
+    queryFn: ownerHasLegacyRouteAppointments,
+    staleTime: 60_000,
   });
 }
 

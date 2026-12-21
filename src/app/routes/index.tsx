@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { LegacyRoutesGate } from "@/features/scheduling/components/LegacyRoutesGate";
 import { PublicRoute } from "./PublicRoute";
 import { ScrollToTop } from "@/shared/components/layout/ScrollToTop";
 import { ErrorBoundary } from "@/shared/components/common/ErrorBoundary";
@@ -165,8 +166,8 @@ export function AppRouter() {
 
           {/* Phase 9 ✅ */}
           <Route path="/schedule"               element={<ProtectedRoute requireFeature="routes"><SchedulePage /></ProtectedRoute>} />
-          <Route path="/create-route"           element={<ProtectedRoute requireFeature="routes"><RoutesPage /></ProtectedRoute>} />
-          <Route path="/create-route/:id/edit"  element={<ProtectedRoute requireFeature="routes"><AddAppointmentPage /></ProtectedRoute>} />
+          <Route path="/create-route"           element={<ProtectedRoute requireFeature="routes"><LegacyRoutesGate><RoutesPage /></LegacyRoutesGate></ProtectedRoute>} />
+          <Route path="/create-route/:id/edit"  element={<ProtectedRoute requireFeature="routes"><LegacyRoutesGate><AddAppointmentPage /></LegacyRoutesGate></ProtectedRoute>} />
           <Route path="/smart-map"              element={<ProtectedRoute requireFeature="smart_map"><SmartMapPage /></ProtectedRoute>} />
 
           {/* Phase 10 ✅ */}

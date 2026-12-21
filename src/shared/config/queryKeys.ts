@@ -31,6 +31,7 @@ export const QK = {
   request:           (id: string) => ["request", id]             as const,
   requestConversion: (id: string) => ["request-conversion", id] as const,
   routes:        ["routes"]         as const,
+  legacyRoutes2027: ["legacy-routes-2027"] as const,
   appointments:  ["appointments"]   as const,
   walkthroughs:  ["walkthroughs"]   as const,
   tasks:         ["tasks"]          as const,

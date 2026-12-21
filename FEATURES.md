@@ -72,6 +72,8 @@ Routes: `/schedule`, `/create-route`, `/create-route/:id/edit`
 
 Schedule is a calendar of jobs and tasks. A route is one day's ordered stops for a crew: the owner adds appointments, assigns employees, and can email or text the appointment.
 
+Routes is retired from the menu. The Routes button appears only when the owner has at least one `route_appointments` row dated in 2027. Those owners can open `/create-route` to view what is already scheduled. Create Route, Add Service, and new appointments are hidden. Direct links without a 2027 appointment redirect to `/schedule`.
+
 ## Smart map
 
 Route: `/smart-map`

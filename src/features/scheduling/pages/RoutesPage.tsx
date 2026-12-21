@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
 import { Plus, Calendar as CalendarIcon, Map, MapPin, Check, Trash2, ChevronDown, AlertTriangle } from "lucide-react";
 import { format, startOfWeek, endOfWeek, getMonth } from "date-fns";
 import { Button } from "@/shared/components/ui/button";
@@ -71,6 +70,7 @@ function RouteSelector({
   onDelete,
   onAddNew,
   isCreating,
+  allowCreate,
 }: {
   routes: Route[];
   value: string;
@@ -78,6 +78,7 @@ function RouteSelector({
   onDelete: (route: Route) => void;
   onAddNew: () => void;
   isCreating: boolean;
+  allowCreate: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -106,17 +107,20 @@ function RouteSelector({
                 <Check className="h-4 w-4 text-primary shrink-0" />
               )}
             </button>
+            {allowCreate && (
             <button
               onClick={(e) => { e.stopPropagation(); setOpen(false); onDelete(route); }}
               className="p-2 text-destructive hover:text-destructive/80 transition-colors shrink-0"
             >
               <Trash2 className="h-4 w-4" />
             </button>
+            )}
           </div>
         ))}
 
-        {routes.length > 0 && <Separator className="my-1" />}
+        {allowCreate && routes.length > 0 && <Separator className="my-1" />}
 
+        {allowCreate && (
         <button
           onClick={() => { setOpen(false); onAddNew(); }}
           disabled={isCreating}
@@ -125,6 +129,7 @@ function RouteSelector({
           <Plus className="h-4 w-4 text-muted-foreground shrink-0" />
           <span className="font-medium">{isCreating ? "Creating…" : "Add New Route"}</span>
         </button>
+        )}
       </PopoverContent>
     </Popover>
   );
@@ -155,7 +160,6 @@ function RouteSuccessModal({ open, onClose }: { open: boolean; onClose: () => vo
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export function RoutesPage() {
-  const location = useLocation();
   const [mapViewMode,     setMapViewMode]     = useState<MapViewMode>("calendar");
   const [calViewType,     setCalViewType]     = useState<CalendarViewType>("month");
   const [selectedDate,    setSelectedDate]    = useState<Date>(new Date());
@@ -178,20 +182,11 @@ export function RoutesPage() {
 
   // ── Add appointment modal ─────────────────────────────────────────────────
   const [addApptOpen,        setAddApptOpen]        = useState(false);
-  const [addApptRouteId,     setAddApptRouteId]     = useState("");
-  const [addApptDate,        setAddApptDate]        = useState("");
-  const [addApptFromEstimate, setAddApptFromEstimate] = useState<FromEstimateData | undefined>();
+  const addApptRouteId = "";
+  const addApptDate = "";
+  const addApptFromEstimate: FromEstimateData | undefined = undefined;
 
-  // Auto-open appointment wizard when navigated from an accepted estimate
-  useEffect(() => {
-    const state = location.state as { fromEstimate?: FromEstimateData } | null;
-    if (state?.fromEstimate) {
-      setAddApptFromEstimate(state.fromEstimate);
-      setAddApptOpen(true);
-      // Clear state so re-renders don't re-open
-      window.history.replaceState({}, "", location.pathname + location.search);
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Routes is view-only: do not open the create-appointment wizard from an estimate.
 
   // ── Edit appointment modal ────────────────────────────────────────────────
   const [editApptOpen, setEditApptOpen] = useState(false);
@@ -205,7 +200,8 @@ export function RoutesPage() {
   const { mutate: deleteRoute, isPending: isDeleting  } = useDeleteRoute();
 
   const filters = routeFilter !== "all" ? { routeId: routeFilter } : undefined;
-  const { data: appointments = [], isLoading: apptsLoading, refetch: refetchAppointments } = useAppointments(filters);
+  const { data: allAppointments = [], isLoading: apptsLoading, refetch: refetchAppointments } = useAppointments(filters);
+  const appointments = allAppointments.filter((a) => a.scheduled_date?.startsWith("2027"));
 
   const isLoading = routesLoading || apptsLoading;
 
@@ -333,19 +329,8 @@ export function RoutesPage() {
                 onDelete={setDeleteTarget}
                 onAddNew={handleAddNewRoute}
                 isCreating={isCreating}
+                allowCreate={false}
               />
-
-              <Button
-                onClick={() => {
-                  setAddApptRouteId(displayRouteId !== "all" ? displayRouteId : "");
-                  setAddApptDate("");
-                  setAddApptOpen(true);
-                }}
-                className="h-9 ml-auto lg:ml-0"
-              >
-                <Plus className="h-4 w-4 lg:mr-1.5" />
-                <span className="hidden lg:inline">Add Service</span>
-              </Button>
             </div>
           </div>
         </CardContent>
@@ -379,11 +364,7 @@ export function RoutesPage() {
                 const appt = appointments.find((a) => a.id === e.refId);
                 if (appt) setSelectedAppointment(appt);
               }}
-              onDayClick={(date) => {
-                setAddApptDate(format(date, "yyyy-MM-dd"));
-                setAddApptRouteId(displayRouteId !== "all" ? displayRouteId : "");
-                setAddApptOpen(true);
-              }}
+              onDayClick={() => undefined}
             />
           )}
         </CardContent>
@@ -421,7 +402,7 @@ export function RoutesPage() {
 
       <AddAppointmentPage
         open={addApptOpen}
-        onClose={() => { setAddApptOpen(false); setAddApptFromEstimate(undefined); }}
+        onClose={() => { setAddApptOpen(false); }}
         defaultRouteId={addApptRouteId}
         defaultDate={addApptDate}
         fromEstimate={addApptFromEstimate}

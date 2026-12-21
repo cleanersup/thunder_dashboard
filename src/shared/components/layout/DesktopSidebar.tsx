@@ -26,6 +26,7 @@ import { useSubscription } from "@/features/subscriptions/context/SubscriptionCo
 import { hasFeatureAccess, getMinimumPlanForFeature, type FeatureKey } from "@/shared/config/planFeatures";
 import { useContractAccess } from "@/features/contracts/hooks/useContractAccess";
 import { useNavBadge } from "@/shared/hooks/useNavBadge";
+import { useHasLegacyRoutes } from "@/features/scheduling/hooks/useRoutes";
 import { NavBadgeNew } from "@/shared/components/common/NavBadgeNew";
 import { cn } from "@/shared/utils/cn";
 import {
@@ -104,6 +105,7 @@ export function DesktopSidebar() {
   const isCollapsed = state === "collapsed";
   const { planTier, isLoading } = useSubscription();
   const { hasAccess: hasContractAccess } = useContractAccess();
+  const { data: hasLegacyRoutes } = useHasLegacyRoutes();
   const contractsBadge = useNavBadge({
     storageKey: "nav-new-contracts",
     expiryDate: "2026-06-01",
@@ -238,7 +240,7 @@ export function DesktopSidebar() {
                 <SidebarMenu>
                   {renderItem({ path: "/home", icon: Home, label: "Home" })}
                   {renderItem(SCHEDULE_ITEM)}
-                  {renderItem(ROUTES_ITEM)}
+                  {hasLegacyRoutes ? renderItem(ROUTES_ITEM) : null}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

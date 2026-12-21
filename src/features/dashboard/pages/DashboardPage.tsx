@@ -9,6 +9,7 @@ import { PendingInvoicesChart } from "../components/PendingInvoicesChart";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { TodayRoutes } from "../components/TodayRoutes";
 import { formatCurrency } from "@/shared/utils/formatters";
+import { useHasLegacyRoutes } from "@/features/scheduling/hooks/useRoutes";
 
 /**
  * DashboardPage — main home screen for authenticated users.
@@ -43,6 +44,7 @@ export default function DashboardPage() {
     routesLoading,
     isLoading,
   } = useDashboardStats();
+  const { data: hasLegacyRoutes } = useHasLegacyRoutes();
 
   return (
     <div className="p-2.5 space-y-2.5 pb-24 lg:pb-4">
@@ -81,6 +83,7 @@ export default function DashboardPage() {
               colorClass="bg-purple-vibrant text-white"
               onClick={() => navigate("/estimates")}
             />
+            {hasLegacyRoutes ? (
             <StatsCard
               label="Routes Today"
               value={String(totalRoutesServices)}
@@ -89,6 +92,7 @@ export default function DashboardPage() {
               colorClass="bg-warning text-warning-foreground"
               onClick={() => navigate("/create-route")}
             />
+            ) : null}
           </>
         )}
       </div>
@@ -107,7 +111,9 @@ export default function DashboardPage() {
       {/* ── Bottom row: pending chart + routes + activity ──────────────── */}
       <div className="grid lg:grid-cols-3 gap-2.5">
         <PendingInvoicesChart data={pendingByMonthData} isLoading={invoicesLoading} />
+        {hasLegacyRoutes ? (
         <TodayRoutes routes={todayRoutes} isLoading={routesLoading} today={today} />
+        ) : null}
         <ActivityFeed activities={recentActivities} isLoading={activitiesLoading} />
       </div>
     </div>
