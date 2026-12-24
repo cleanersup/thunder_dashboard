@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { LegacyRoutesGate } from "@/features/scheduling/components/LegacyRoutesGate";
 import { PublicRoute } from "./PublicRoute";
 import { ScrollToTop } from "@/shared/components/layout/ScrollToTop";
 import { ErrorBoundary } from "@/shared/components/common/ErrorBoundary";
@@ -58,9 +57,7 @@ const PublicInvoicePaymentPage = lazy(() => import("@/features/invoices/pages/Pu
 const StripeReturnPage         = lazy(() => import("@/features/invoices/pages/StripeReturnPage").then((m) => ({ default: m.StripeReturnPage })));
 
 // Phase 9 — Scheduling ✅
-const RoutesPage          = lazy(() => import("@/features/scheduling/pages/RoutesPage").then((m) => ({ default: m.RoutesPage })));
 const SchedulePage        = lazy(() => import("@/features/scheduling/pages/SchedulePage").then((m) => ({ default: m.SchedulePage })));
-const AddAppointmentPage  = lazy(() => import("@/features/scheduling/pages/AddAppointmentPage").then((m) => ({ default: m.AddAppointmentPage })));
 const SmartMapPage        = lazy(() => import("@/features/scheduling/pages/SmartMapPage").then((m) => ({ default: m.SmartMapPage })));
 
 // Phase 10 — Employees ✅
@@ -166,8 +163,8 @@ export function AppRouter() {
 
           {/* Phase 9 ✅ */}
           <Route path="/schedule"               element={<ProtectedRoute requireFeature="routes"><SchedulePage /></ProtectedRoute>} />
-          <Route path="/create-route"           element={<ProtectedRoute requireFeature="routes"><LegacyRoutesGate><RoutesPage /></LegacyRoutesGate></ProtectedRoute>} />
-          <Route path="/create-route/:id/edit"  element={<ProtectedRoute requireFeature="routes"><LegacyRoutesGate><AddAppointmentPage /></LegacyRoutesGate></ProtectedRoute>} />
+          <Route path="/create-route"           element={<Navigate to="/schedule" replace />} />
+          <Route path="/create-route/:id/edit"  element={<Navigate to="/schedule" replace />} />
           <Route path="/smart-map"              element={<ProtectedRoute requireFeature="smart_map"><SmartMapPage /></ProtectedRoute>} />
 
           {/* Phase 10 ✅ */}

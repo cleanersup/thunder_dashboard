@@ -54,7 +54,7 @@ export function ScheduledTab({ entries, isLoading }: Props) {
             className="border border-border/50 shadow-none cursor-pointer hover:bg-accent/30 transition-colors"
             onClick={() => {
               if (first.route_appointment_id) {
-                navigate(`/create-route/${first.route_appointment_id}/edit`);
+                navigate("/schedule");
               }
             }}
           >

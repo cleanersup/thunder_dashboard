@@ -33,6 +33,8 @@ export interface RouteAppointment {
   estimate_id: string | null;
   uploaded_file: string | null;
   photos: string[] | null;
+  job_id?: string | null;
+  source_job_id?: string | null;
   created_at: string;
   updated_at: string;
 }

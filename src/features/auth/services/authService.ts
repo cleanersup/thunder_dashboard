@@ -100,6 +100,9 @@ export async function signUp(data: SignUpData): Promise<SignUpResult> {
 
   if (profileError) throw profileError;
 
+  // Session exists before this insert. Tell the subscription provider the trial row is ready.
+  window.dispatchEvent(new Event("subscription-updated"));
+
   const { error: internalNotifyError } = await supabase.functions.invoke(
     "notify-internal-registration",
     {

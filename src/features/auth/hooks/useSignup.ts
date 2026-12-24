@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { signUp, type SignUpData } from "../services/authService";
 import { getErrorMessage } from "@/shared/utils/errorHandler";
+import { useSubscription } from "@/features/subscriptions/context/SubscriptionContext";
 
 /**
  * React Query mutation for user signup.
@@ -14,10 +15,12 @@ import { getErrorMessage } from "@/shared/utils/errorHandler";
  */
 export function useSignup() {
   const navigate = useNavigate();
+  const { refreshSubscription } = useSubscription();
 
   return useMutation({
     mutationFn: (data: SignUpData) => signUp(data),
-    onSuccess: ({ verificationCode }, variables) => {
+    onSuccess: async ({ verificationCode }, variables) => {
+      await refreshSubscription();
       navigate("/verify-email", {
         state: { email: variables.email, verificationCode },
       });

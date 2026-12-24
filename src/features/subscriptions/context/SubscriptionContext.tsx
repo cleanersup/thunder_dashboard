@@ -60,6 +60,19 @@ const EMPTY_SUBSCRIPTION: SubscriptionInfo = {
   trialWelcomeShown: false,
 };
 
+const PROFILE_COLUMNS =
+  "created_at, plan_tier, subscription_status, subscription_expiry_date, revenue_cat_customer_id, trial_start_date, trial_welcome_shown";
+
+/** Signup creates the Auth session before the profiles row. Wait for that insert. */
+const PROFILE_WAIT_ATTEMPTS = 24;
+const PROFILE_WAIT_MS = 400;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -90,6 +103,8 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   /** User id we last loaded subscription for; cleared on sign-out. Used to avoid isLoading flicker on refetch / token refresh. */
   const subscribedForUserIdRef = useRef<string | null>(null);
+  /** Drops a stale load if a newer one started (signup retry vs verify refresh). */
+  const loadGenerationRef = useRef(0);
 
   // ── Auth listener ──
   useEffect(() => {
@@ -103,6 +118,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   // ── Load subscription ──
   const loadSubscription = useCallback(async (silent = false) => {
+    const loadId = ++loadGenerationRef.current;
     const uid = currentUser?.id ?? null;
     // Only show global loading when user changed or first fetch — not on every callback identity refresh (same user).
     if (!silent && subscribedForUserIdRef.current !== uid) {
@@ -132,17 +148,39 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     }
 
     try {
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select(
-          "created_at, plan_tier, subscription_status, subscription_expiry_date, revenue_cat_customer_id, trial_start_date, trial_welcome_shown",
-        )
-        .eq("user_id", currentUser.id)
-        .single();
+      let profile: {
+        created_at: string | null;
+        plan_tier: string | null;
+        subscription_status: string | null;
+        subscription_expiry_date: string | null;
+        revenue_cat_customer_id: string | null;
+        trial_start_date: string | null;
+        trial_welcome_shown: boolean | null;
+      } | null = null;
+      let profileError: { message: string } | null = null;
 
-      if (profileError) {
+      // A missing row right after signup is not "no subscription". Keep loading
+      // and retry so ProtectedRoute does not send the new owner to plan selection.
+      for (let attempt = 0; attempt < PROFILE_WAIT_ATTEMPTS; attempt++) {
+        const result = await supabase
+          .from("profiles")
+          .select(PROFILE_COLUMNS)
+          .eq("user_id", currentUser.id)
+          .maybeSingle();
+
+        if (loadGenerationRef.current !== loadId) return;
+
+        profileError = result.error;
+        profile = result.data;
+        if (profileError || profile) break;
+        if (attempt < PROFILE_WAIT_ATTEMPTS - 1) await wait(PROFILE_WAIT_MS);
+      }
+
+      if (loadGenerationRef.current !== loadId) return;
+
+      if (profileError || !profile) {
         subscribedForUserIdRef.current = null;
-        setError(profileError.message);
+        setError(profileError?.message ?? "Profile not found");
         setInfo(EMPTY_SUBSCRIPTION);
         return;
       }
@@ -209,9 +247,10 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
         trialWelcomeShown,
       });
     } catch (err) {
+      if (loadGenerationRef.current !== loadId) return;
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
-      setIsLoading(false);
+      if (loadGenerationRef.current === loadId) setIsLoading(false);
     }
   }, [currentUser]);
 
@@ -219,12 +258,25 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     loadSubscription(false);
   }, [loadSubscription]);
 
-  // ── Realtime: profile updates ──
+  useEffect(() => {
+    const handleSubscriptionUpdate = () => {
+      void loadSubscription(true);
+    };
+    window.addEventListener("subscription-updated", handleSubscriptionUpdate);
+    return () => window.removeEventListener("subscription-updated", handleSubscriptionUpdate);
+  }, [loadSubscription]);
+
+  // ── Realtime: profile insert (signup) and later updates ──
   useEffect(() => {
     if (!currentUser) return;
 
     channelRef.current = supabase
       .channel(`subscription-${currentUser.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "profiles", filter: `user_id=eq.${currentUser.id}` },
+        () => loadSubscription(true),
+      )
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "profiles", filter: `user_id=eq.${currentUser.id}` },

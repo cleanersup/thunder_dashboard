@@ -30,7 +30,8 @@ export async function fetchRoutes(): Promise<Route[]> {
 export const LEGACY_ROUTES_YEAR = 2027;
 
 /**
- * True when the owner has at least one route appointment in `LEGACY_ROUTES_YEAR`.
+ * True when the owner has at least one leftover Routes appointment in `LEGACY_ROUTES_YEAR`.
+ * Jobs are mirrored into `route_appointments`, so rows linked to a job do not count.
  * Those owners keep a read-only Routes screen; everyone else loses the entry.
  */
 export async function ownerHasLegacyRouteAppointments(): Promise<boolean> {
@@ -43,11 +44,26 @@ export async function ownerHasLegacyRouteAppointments(): Promise<boolean> {
     .from("route_appointments")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
+    .is("job_id", null)
+    .is("source_job_id", null)
     .gte("scheduled_date", `${LEGACY_ROUTES_YEAR}-01-01`)
     .lte("scheduled_date", `${LEGACY_ROUTES_YEAR}-12-31`);
 
   if (error) throw error;
   return (count ?? 0) > 0;
+}
+
+/** Leftover Routes stop: dated in 2027 and not a job mirrored into route_appointments. */
+export function isLegacyRouteAppointment(appointment: {
+  scheduled_date?: string | null;
+  job_id?: string | null;
+  source_job_id?: string | null;
+}): boolean {
+  return (
+    !!appointment.scheduled_date?.startsWith(String(LEGACY_ROUTES_YEAR)) &&
+    !appointment.job_id &&
+    !appointment.source_job_id
+  );
 }
 
 // ─── Create ──────────────────────────────────────────────────────────────────

@@ -114,7 +114,9 @@ export async function fetchTodayRoutes(date: string): Promise<TodayRoute[]> {
     .from("route_appointments")
     .select(`route_id, routes ( id, name )`)
     .eq("user_id", user.id)
-    .eq("scheduled_date", date);
+    .eq("scheduled_date", date)
+    .is("job_id", null)
+    .is("source_job_id", null);
 
   if (error) throw error;
   if (!appointments) return [];

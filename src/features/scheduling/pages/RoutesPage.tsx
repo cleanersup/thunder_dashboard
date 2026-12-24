@@ -29,6 +29,7 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { LoadingSpinner } from "@/shared/components/common/LoadingSpinner";
 import { ConfirmDialog } from "@/shared/components/common/ConfirmDialog";
 import { useRoutes, useCreateRoute, useDeleteRoute } from "../hooks/useRoutes";
+import { isLegacyRouteAppointment } from "../services/routesService";
 import { useAppointments } from "../hooks/useAppointments";
 import { useProfile, getCompanyAddress } from "@/shared/hooks/useProfile";
 import { SchedulingCalendar, type CalendarViewType } from "../components/SchedulingCalendar";
@@ -201,7 +202,7 @@ export function RoutesPage() {
 
   const filters = routeFilter !== "all" ? { routeId: routeFilter } : undefined;
   const { data: allAppointments = [], isLoading: apptsLoading, refetch: refetchAppointments } = useAppointments(filters);
-  const appointments = allAppointments.filter((a) => a.scheduled_date?.startsWith("2027"));
+  const appointments = allAppointments.filter(isLegacyRouteAppointment);
 
   const isLoading = routesLoading || apptsLoading;
 

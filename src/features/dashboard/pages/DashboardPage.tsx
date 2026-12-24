@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { DollarSign, Users, Receipt, Route } from "lucide-react";
+import { DollarSign, Users, Receipt } from "lucide-react";
 import { StatCardSkeleton } from "@/shared/components/common/SkeletonCard";
 import { useDashboardStats } from "../hooks/useDashboardStats";
 import { StatsCard } from "../components/StatsCard";
@@ -7,20 +7,18 @@ import { RevenueChart } from "../components/RevenueChart";
 import { WeeklySalesChart } from "../components/WeeklySalesChart";
 import { PendingInvoicesChart } from "../components/PendingInvoicesChart";
 import { ActivityFeed } from "../components/ActivityFeed";
-import { TodayRoutes } from "../components/TodayRoutes";
 import { formatCurrency } from "@/shared/utils/formatters";
-import { useHasLegacyRoutes } from "@/features/scheduling/hooks/useRoutes";
 
 /**
  * DashboardPage — main home screen for authenticated users.
  *
  * Desktop layout (≥1024px):
- *   Row 1: 4 stat cards
+ *   Row 1: 3 stat cards
  *   Row 2: Weekly Sales chart | Revenue sparkline card
- *   Row 3: Pending Invoices chart | Today's Routes | Activity Feed
+ *   Row 3: Pending Invoices chart | Activity Feed
  *
  * Mobile layout (<1024px):
- *   Stacked: stat cards (2-col grid), charts, routes, activity
+ *   Stacked: stat cards (2-col grid), charts, activity
  */
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -29,30 +27,23 @@ export default function DashboardPage() {
     monthlyRevenue,
     pendingEstimatesCount,
     pendingEstimatesTotal,
-    totalRoutesServices,
-    routesCount,
     sparklineData,
     weeklySalesData,
     pendingByMonthData,
     lastWeekPercent,
     recentActivities,
-    todayRoutes,
-    today,
     now,
     invoicesLoading,
     activitiesLoading,
-    routesLoading,
     isLoading,
   } = useDashboardStats();
-  const { data: hasLegacyRoutes } = useHasLegacyRoutes();
 
   return (
     <div className="p-2.5 space-y-2.5 pb-24 lg:pb-4">
       {/* ── Stat cards ─────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
         {isLoading ? (
           <>
-            <StatCardSkeleton />
             <StatCardSkeleton />
             <StatCardSkeleton />
             <StatCardSkeleton />
@@ -83,16 +74,6 @@ export default function DashboardPage() {
               colorClass="bg-purple-vibrant text-white"
               onClick={() => navigate("/estimates")}
             />
-            {hasLegacyRoutes ? (
-            <StatsCard
-              label="Routes Today"
-              value={String(totalRoutesServices)}
-              subtext={`${routesCount} route${routesCount !== 1 ? "s" : ""} scheduled`}
-              icon={Route}
-              colorClass="bg-warning text-warning-foreground"
-              onClick={() => navigate("/create-route")}
-            />
-            ) : null}
           </>
         )}
       </div>
@@ -109,11 +90,8 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Bottom row: pending chart + routes + activity ──────────────── */}
-      <div className="grid lg:grid-cols-3 gap-2.5">
+      <div className="grid lg:grid-cols-2 gap-2.5">
         <PendingInvoicesChart data={pendingByMonthData} isLoading={invoicesLoading} />
-        {hasLegacyRoutes ? (
-        <TodayRoutes routes={todayRoutes} isLoading={routesLoading} today={today} />
-        ) : null}
         <ActivityFeed activities={recentActivities} isLoading={activitiesLoading} />
       </div>
     </div>

@@ -10,6 +10,7 @@ import {
 } from "@/shared/components/ui/input-otp";
 import { AuthBackground } from "../components/AuthBackground";
 import { resendVerificationEmail } from "../services/authService";
+import { useSubscription } from "@/features/subscriptions/context/SubscriptionContext";
 import thunderLogo from "@/assets/thunder-logo.png";
 
 interface LocationState {
@@ -25,6 +26,7 @@ interface LocationState {
 export default function VerifyEmailPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { refreshSubscription } = useSubscription();
   const state = location.state as LocationState | null;
 
   const [code, setCode] = useState("");
@@ -44,6 +46,7 @@ export default function VerifyEmailPage() {
     try {
       if (code === currentCode.current) {
         toast.success("Email verified! Welcome to Thunder Pro.");
+        await refreshSubscription();
         navigate("/home", { replace: true });
       } else {
         toast.error("Incorrect code. Please try again.");

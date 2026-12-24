@@ -5,9 +5,34 @@ import { QK } from "@/shared/config/queryKeys";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
+const PROFILE_WAIT_ATTEMPTS = 24;
+const PROFILE_WAIT_MS = 400;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+async function fetchProfileRow(userId: string): Promise<Profile | null> {
+  for (let attempt = 0; attempt < PROFILE_WAIT_ATTEMPTS; attempt++) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (data) return data;
+    if (attempt < PROFILE_WAIT_ATTEMPTS - 1) await wait(PROFILE_WAIT_MS);
+  }
+  return null;
+}
+
 /**
  * Fetches the authenticated user's profile from Supabase.
- * Creates a blank profile row if none exists yet (first login after signup).
+ * Signup inserts the real profile after the Auth session exists, so a missing
+ * row is retried before a blank recovery row is created.
  *
  * @returns TanStack Query result containing the profile row or null
  * @example
@@ -22,27 +47,22 @@ export function useProfile() {
       } = await supabase.auth.getUser();
       if (!user) return null;
 
-      const { data, error } = await supabase
+      const existing = await fetchProfileRow(user.id);
+      if (existing) return existing;
+
+      // Recovery for an Auth user whose signup insert never landed.
+      const { data: newProfile, error: createError } = await supabase
         .from("profiles")
-        .select("*")
-        .eq("user_id", user.id)
+        .insert({ user_id: user.id, first_name: "", last_name: "" })
+        .select()
         .maybeSingle();
 
-      if (error) throw error;
-
-      if (!data) {
-        // First login — create an empty profile
-        const { data: newProfile, error: createError } = await supabase
-          .from("profiles")
-          .insert({ user_id: user.id, first_name: "", last_name: "" })
-          .select()
-          .maybeSingle();
-
-        if (createError) throw createError;
-        return newProfile;
+      if (createError) {
+        const raced = await fetchProfileRow(user.id);
+        if (raced) return raced;
+        throw createError;
       }
-
-      return data;
+      return newProfile;
     },
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,

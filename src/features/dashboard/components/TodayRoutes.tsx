@@ -55,6 +55,8 @@ export function TodayRoutes({ routes, isLoading, today }: TodayRoutesProps) {
         `)
         .eq("route_id", selectedRouteId!)
         .eq("scheduled_date", today)
+        .is("job_id", null)
+        .is("source_job_id", null)
         .order("scheduled_time", { ascending: true });
       if (error) throw error;
       return (data ?? []) as unknown as AppointmentWithClient[];

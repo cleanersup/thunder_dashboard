@@ -68,11 +68,11 @@ Public pay page: `/invoice/payment/:token`. The customer pays with a card throug
 
 ## Schedule and routes
 
-Routes: `/schedule`, `/create-route`, `/create-route/:id/edit`
+Routes: `/schedule`
 
 Schedule is a calendar of jobs and tasks. A route is one day's ordered stops for a crew: the owner adds appointments, assigns employees, and can email or text the appointment.
 
-Routes is retired from the menu. The Routes button appears only when the owner has at least one `route_appointments` row dated in 2027. Those owners can open `/create-route` to view what is already scheduled. Create Route, Add Service, and new appointments are hidden. Direct links without a 2027 appointment redirect to `/schedule`.
+Routes is retired. The Routes button is hidden for every owner. `/create-route` and `/create-route/:id/edit` redirect to `/schedule`.
 
 ## Smart map
 
@@ -127,7 +127,7 @@ In-app alerts for the owner, such as a new request. Unread items can be opened a
 
 Route: `/subscription-plans`
 
-Plan tiers are Basic, Essential, and Professional. Each tier includes the previous one. The full menu is always visible. The plan is checked when the owner creates or edits a gated feature. Reading, deleting, sending, and PDFs are not gated. Web billing is not finished. The phone app uses the stores.
+Plan tiers are Basic, Essential, and Professional. Each tier includes the previous one. A new account gets 14 days of full access. The full menu is always visible. The plan is checked when the owner creates or edits a gated feature. Reading, deleting, sending, and PDFs are not gated. Web billing is not finished. The phone app uses the stores.
 
 ## How it works
 
@@ -137,7 +137,8 @@ Plan tiers are Basic, Essential, and Professional. Each tier includes the previo
 2. The app creates the Supabase Auth user and inserts a `profiles` row.
 3. `send-verification-email` sends a code. The owner confirms it on `/verify-email`.
 4. `send-signup-welcome` sends the welcome message. An internal notification records the new account.
-5. Later visits use email and password. Forgot password calls `send-password-reset-email` and returns through `/reset-password`.
+5. The new profile starts a 14-day trial. After the code is confirmed the app opens Home and the owner can use every feature without choosing a plan. The subscription check waits until that profile row exists.
+6. Later visits use email and password. Forgot password calls `send-password-reset-email` and returns through `/reset-password`.
 
 ### A visitor asks for service
 
