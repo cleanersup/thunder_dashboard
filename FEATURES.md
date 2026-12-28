@@ -54,7 +54,7 @@ Built from the estimate flow without a saved client or address. The owner types 
 
 Routes: `/jobs`, `/jobs/:id`
 
-A job is scheduled work at a property. It has a status (upcoming, today, in progress, completed, cancelled), a crew, a date, and a site. Jobs can repeat. Completing a job can start an invoice. The customer can be notified when the status changes.
+A job is scheduled work at a property. It has a status (upcoming, today, in progress, completed, cancelled), a crew, a date, and a site. Jobs can repeat. Completing a job creates a draft invoice. The customer is not emailed that invoice until the owner sends it. The customer can be notified when the status changes.
 
 ## Invoices
 
@@ -182,7 +182,7 @@ Plan tiers are Basic, Essential, and Professional. Each tier includes the previo
 
 1. The owner creates a job from scratch or from an estimate. Estimate conversion calls `finalize_estimate_to_job_conversion`.
 2. Saving the job geocodes the site through `geocode-address`. A point outside the owner's country is rejected.
-3. A status change can call `send-job-status-emails`. Completing a job can start an invoice.
+3. A status change can call `send-job-status-emails`. Completing a job creates a draft invoice. That invoice is emailed only when the owner sends it.
 4. Cancelling a repeating series calls `cancel_recurring_job_series`.
 
 ### An employee
